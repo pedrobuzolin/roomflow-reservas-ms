@@ -245,7 +245,7 @@ class ReservaServiceTest {
         class Sucesso {
             @DisplayName("Dado um id existente")
             @Test
-            void teste1() {
+            void idExistente() {
                 Reserva reserva = criarReserva(5L, 7L, 3L, INICIO, FIM);
                 when(repository.findById(5L)).thenReturn(Optional.of(reserva));
 
@@ -265,7 +265,7 @@ class ReservaServiceTest {
         class Falha {
             @DisplayName("Dado id inexistente")
             @Test
-            void teste1() {
+            void idInexistente() {
                 when(repository.findById(5L)).thenReturn(Optional.empty());
 
                 assertThrows(RecursoNaoEncontradoException.class, () -> service.buscarReservaPorId(5L));
@@ -341,7 +341,7 @@ class ReservaServiceTest {
         class Sucesso {
             @DisplayName("Dado uma sala ocupada no periodo, ela não é listada")
             @Test
-            void teste1() {
+            void salaJaOcupada() {
                 when(salaClient.listarSalasAtivas())
                         .thenReturn(List.of(criarSalaDto(1L, true), criarSalaDto(2L, true), criarSalaDto(3L, true)));
                 when(repository.buscarIdsSalasOcupadas(INICIO, FIM, StatusReserva.ATIVA)).thenReturn(List.of(2L));
@@ -353,7 +353,7 @@ class ReservaServiceTest {
 
             @DisplayName("Dado nenhuma sala ocupada, deve listar todas")
             @Test
-            void teste2() {
+            void nenhumaSalaOcupada() {
                 when(salaClient.listarSalasAtivas())
                         .thenReturn(List.of(criarSalaDto(1L, true), criarSalaDto(2L, true), criarSalaDto(3L, true)));
                 when(repository.buscarIdsSalasOcupadas(INICIO, FIM, StatusReserva.ATIVA)).thenReturn(List.of());
@@ -365,7 +365,7 @@ class ReservaServiceTest {
 
             @DisplayName("Dado todas salas ocupadas, deve listar nenhuma")
             @Test
-            void teste3() {
+            void todasSalasOcupadas() {
                 when(salaClient.listarSalasAtivas())
                         .thenReturn(List.of(criarSalaDto(1L, true), criarSalaDto(2L, true), criarSalaDto(3L, true)));
                 when(repository.buscarIdsSalasOcupadas(INICIO, FIM, StatusReserva.ATIVA)).thenReturn(List.of(1L, 2L, 3L));
@@ -381,7 +381,7 @@ class ReservaServiceTest {
         class Falha {
             @DisplayName("Dado um periodo inválido")
             @Test
-            void teste1() {
+            void periodoInvalido() {
                 assertThrows(ValidacaoException.class, () -> service.listarSalasDisponiveis(FIM, INICIO, pageable));
 
                 verifyNoInteractions(salaClient, repository);
@@ -389,7 +389,7 @@ class ReservaServiceTest {
 
             @DisplayName("Dado salas-ms fora do ar")
             @Test
-            void teste2() {
+            void servicoIndisponivel() {
                 when(salaClient.listarSalasAtivas()).thenThrow(mock(FeignException.class));
 
                 assertThrows(FeignException.class, () -> service.listarSalasDisponiveis(INICIO, FIM, pageable));

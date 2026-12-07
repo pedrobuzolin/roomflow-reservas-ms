@@ -24,7 +24,7 @@ class ReservaTest {
         class Sucesso {
             @DisplayName("Dado uma reserva com dados validos")
             @Test
-            void teste1() {
+            void dadosValidos() {
                Reserva reserva = new Reserva(7L, 3L, INICIO, FIM);
 
                 assertNull(reserva.getId());
@@ -41,37 +41,37 @@ class ReservaTest {
         class Falha {
             @DisplayName("Dado uma sala nula")
             @Test
-            void teste1() {
+            void salaNula() {
                 assertThrows(ValidacaoException.class, () -> new Reserva(null, 3L, INICIO, FIM));
             }
 
             @DisplayName("Dado um usuario nulo")
             @Test
-            void teste2() {
+            void usuarioNulo() {
                 assertThrows(ValidacaoException.class, () -> new Reserva(7L, null, INICIO, FIM));
             }
 
             @DisplayName("Dado data de inicio nula")
             @Test
-            void teste3() {
+            void dataInicioNula() {
                 assertThrows(ValidacaoException.class, () -> new Reserva(7L, 3L, null, FIM));
             }
 
             @DisplayName("Dado data de fim nula")
             @Test
-            void teste4() {
+            void dataFimNula() {
                 assertThrows(ValidacaoException.class, () -> new Reserva(7L, 3L, INICIO, null));
             }
 
             @DisplayName("Dado inicio igual ao fim")
             @Test
-            void teste5() {
+            void dataInicioIgualFim() {
                 assertThrows(ValidacaoException.class, () -> new Reserva(7L, 3L, INICIO, INICIO));
             }
 
             @DisplayName("Dado inicio depois do fim")
             @Test
-            void teste6() {
+            void dataInicioDepoisDoFim() {
                 assertThrows(ValidacaoException.class, () -> new Reserva(7L, 3L, FIM, INICIO));
             }
         }
@@ -86,7 +86,7 @@ class ReservaTest {
         class Sucesso {
             @DisplayName("Dado uma reserva com dados validos")
             @Test
-            void teste1() {
+            void dadosValidos() {
                 Reserva reserva = new Reserva(7L, 3L, INICIO, FIM);
                 reserva.marcarReservaComoCancelada();
 
@@ -100,7 +100,7 @@ class ReservaTest {
         class Falha {
             @DisplayName("Dado uma reserva já cancelada")
             @Test
-            void teste1() {
+            void reservaJaCancelada() {
                 Reserva reserva = new Reserva(7L, 3L, INICIO, FIM);
                 setField(reserva, "statusReserva", StatusReserva.CANCELADA);
 
@@ -110,7 +110,7 @@ class ReservaTest {
 
             @DisplayName("Dado uma reserva em andamento")
             @Test
-            void teste2() {
+            void reservaEmAndamento() {
                 LocalDateTime agora = LocalDateTime.now();
                 Reserva reserva = new Reserva(7L, 3L, agora.minusHours(1), agora.plusHours(1));
 
@@ -120,7 +120,7 @@ class ReservaTest {
 
             @DisplayName("Dado uma reserva ja encerrada")
             @Test
-            void teste3() {
+            void reservaJaEncerrada() {
                 LocalDateTime agora = LocalDateTime.now();
                 Reserva reserva = new Reserva(7L, 3L, agora.minusHours(2), agora.minusHours(1));
 
