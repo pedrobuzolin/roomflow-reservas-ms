@@ -8,6 +8,7 @@ import br.com.roomflow.reservas_ms.exception.RecursoNaoEncontradoException;
 import br.com.roomflow.reservas_ms.exception.ValidacaoException;
 import br.com.roomflow.reservas_ms.http.SalaClient;
 import br.com.roomflow.reservas_ms.http.UsuarioClient;
+import br.com.roomflow.reservas_ms.messaging.ReservaEventosPublisher;
 import br.com.roomflow.reservas_ms.model.Reserva;
 import br.com.roomflow.reservas_ms.model.StatusReserva;
 import br.com.roomflow.reservas_ms.repository.ReservaRepository;
@@ -33,6 +34,7 @@ public class ReservaService {
     private final ReservaRepository repository;
     private final SalaClient salaClient;
     private final UsuarioClient usuarioClient;
+    private final ReservaEventosPublisher eventosPublisher;
 
     public Long criarReserva(SolicitacaoReservaDto dto) {
         Reserva reserva = new Reserva(dto.salaId(), dto.usuarioId(), dto.dataInicio(), dto.dataFim());
@@ -48,6 +50,8 @@ public class ReservaService {
             }
             throw e;
         }
+
+        eventosPublisher.publicar(reserva);
 
         return reserva.getId();
     }

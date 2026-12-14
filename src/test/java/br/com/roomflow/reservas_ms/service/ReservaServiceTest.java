@@ -8,6 +8,7 @@ import br.com.roomflow.reservas_ms.exception.RecursoNaoEncontradoException;
 import br.com.roomflow.reservas_ms.exception.ValidacaoException;
 import br.com.roomflow.reservas_ms.http.SalaClient;
 import br.com.roomflow.reservas_ms.http.UsuarioClient;
+import br.com.roomflow.reservas_ms.messaging.ReservaEventosPublisher;
 import br.com.roomflow.reservas_ms.model.Reserva;
 import br.com.roomflow.reservas_ms.model.StatusReserva;
 import br.com.roomflow.reservas_ms.repository.ReservaRepository;
@@ -47,6 +48,8 @@ class ReservaServiceTest {
     private SalaClient salaClient;
     @Mock
     private UsuarioClient usuarioClient;
+    @Mock
+    private ReservaEventosPublisher eventosPublisher;
 
     @InjectMocks
     private ReservaService service;
@@ -95,6 +98,7 @@ class ReservaServiceTest {
                 assertEquals(FIM, reservaSalva.getDataFim());
                 assertEquals(StatusReserva.ATIVA, reservaSalva.getStatusReserva());
                 verify(usuarioClient).verificaUsuario(3L);
+                verify(eventosPublisher).publicar(any(Reserva.class));
             }
         }
 
@@ -152,6 +156,7 @@ class ReservaServiceTest {
                                 new RuntimeException("conflicting key value violates exclusion constraint \"reservas_sem_sobreposicao\"")));
 
                 assertThrows(ConflitoException.class, () -> service.criarReserva(solicitacao));
+                verifyNoInteractions(eventosPublisher);
             }
 
             @DisplayName("Dado salas-ms fora do ar")
