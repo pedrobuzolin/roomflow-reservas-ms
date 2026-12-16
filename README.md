@@ -4,7 +4,7 @@ Microsserviço de reservas do [Roomflow](https://github.com/pedrobuzolin/roomflo
 
 - **Porta:** 8084
 - **Banco:** PostgreSQL `roomflow_reservas`, gerenciado com Flyway
-- **Stack:** Java 26, Spring Boot 4.1, Spring Data JPA, Spring Security (OAuth2 Resource Server), OpenFeign, Spring AMQP (RabbitMQ) e Spring for Apache Kafka
+- **Stack:** Java 26, Spring Boot 4.1, Spring Data JPA, Spring Security (OAuth2 Resource Server), OpenFeign, Spring AMQP (RabbitMQ), Spring for Apache Kafka e Testcontainers
 - **Depende de:** usuarios-ms e salas-ms (chamadas HTTP síncronas) e, para publicar eventos, de RabbitMQ e Kafka (publicação em melhor esforço: se um broker estiver fora do ar, a reserva continua sendo criada)
 
 ## Endpoints
@@ -141,7 +141,16 @@ O compose sobe a aplicação e o banco (porta 5435 no host) e alcança os outros
 ## Testes
 
 ```bash
-./mvnw test
+./mvnw test      # 60 testes unitários e de controller (sem Docker)
+./mvnw verify    # inclui os 11 testes de integração (precisa do Docker aberto)
 ```
 
-Cobrem a entidade, o service (com os clients e o publicador de eventos mockados) e o controller, este com tokens simulados (`jwt()` do `spring-security-test`). Os testes não sobem RabbitMQ nem Kafka. A sobreposição de horários, que depende do PostgreSQL, e a publicação real dos eventos serão testadas com Testcontainers.
+Os testes unitários cobrem a entidade, o service (com os clients e o publicador de eventos simulados) e o controller, este com tokens simulados (`jwt()` do `spring-security-test`). Eles não sobem banco nem brokers.
+
+Os testes de integração (`*IT`) usam Testcontainers, com PostgreSQL, RabbitMQ e Kafka reais:
+
+- `ReservaSobreposicaoIT`: a *exclusion constraint* contra um PostgreSQL com as migrations do Flyway. Reservas consecutivas são aceitas, períodos que se cruzam são rejeitados e reservas canceladas não bloqueiam a sala.
+- `ReservaConcorrenciaIT`: 10 requisições simultâneas pela mesma sala e período, e só uma reserva é criada. É o teste que justifica ter trocado o lock do monólito pela constraint.
+- `ReservaEventosIT`: o `ReservaCriada` no RabbitMQ e o `ReservaRegistrada` no Kafka (com o id da sala como chave) chegam com o contrato esperado.
+
+A configuração dos testes de integração fica em `src/test/resources/application-integration.properties`, então não precisam das variáveis de ambiente do sistema.
