@@ -1,11 +1,19 @@
 # reservas-ms
 
+[![CI](https://github.com/pedrobuzolin/roomflow-reservas-ms/actions/workflows/ci.yml/badge.svg)](https://github.com/pedrobuzolin/roomflow-reservas-ms/actions/workflows/ci.yml)
+
 Microsserviço de reservas do [Roomflow](https://github.com/pedrobuzolin/roomflow-microsservicos), um sistema de reserva de salas. Para rodar o conjunto completo, use o repositório central.
 
 - **Porta:** 8084
 - **Banco:** PostgreSQL `roomflow_reservas`, gerenciado com Flyway
-- **Stack:** Java 26, Spring Boot 4.1, Spring Data JPA, Spring Security (OAuth2 Resource Server), OpenFeign, Spring AMQP (RabbitMQ), Spring for Apache Kafka e Testcontainers
+- **Stack:** Java 26, Spring Boot 4.1, Spring Data JPA, Spring Security (OAuth2 Resource Server), OpenFeign, Spring AMQP (RabbitMQ), Spring for Apache Kafka, Testcontainers e springdoc-openapi
 - **Depende de:** usuarios-ms e salas-ms (chamadas HTTP síncronas) e, para publicar eventos, de RabbitMQ e Kafka (publicação em melhor esforço: se um broker estiver fora do ar, a reserva continua sendo criada)
+
+## Documentação da API
+
+Com o serviço no ar, o Swagger UI fica em `http://localhost:8084/swagger-ui.html` e o JSON OpenAPI em `http://localhost:8084/v3/api-docs`. As duas rotas são públicas.
+
+Para testar rotas protegidas pelo Swagger UI, faça login em `POST /api/v1/auth/login` (usuarios-ms), copie o `accessToken`, clique em **Authorize** e cole o token, sem a palavra `Bearer`.
 
 ## Endpoints
 
@@ -144,6 +152,8 @@ O compose sobe a aplicação e o banco (porta 5435 no host) e alcança os outros
 ./mvnw test      # 60 testes unitários e de controller (sem Docker)
 ./mvnw verify    # inclui os 11 testes de integração (precisa do Docker aberto)
 ```
+
+O CI no GitHub Actions roda `mvn verify` a cada push, com os testes unitários e os de integração.
 
 Os testes unitários cobrem a entidade, o service (com os clients e o publicador de eventos simulados) e o controller, este com tokens simulados (`jwt()` do `spring-security-test`). Eles não sobem banco nem brokers.
 
