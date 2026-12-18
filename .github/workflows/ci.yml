@@ -20,11 +20,6 @@ jobs:
 
       - name: Compila e roda os testes (unitários e de integração)
         run: mvn -B verify
-        env:
-          JWT_SECRET: ${{ secrets.JWT_SECRET }}
-          DB_HOST: localhost:5432
-          DB_USER: postgres
-          DB_PASSWORD: postgres
 
       - name: Guarda os relatórios de teste quando algo falha
         if: failure()
